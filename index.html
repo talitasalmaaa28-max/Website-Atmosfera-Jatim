@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atmosfera Jatim</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+  --bg:#eaf7ed;
+  --card:#ffffffed;
+  --text:#244b68;
+  --muted:#718b9e;
+  --primary:#438fc9;
+  --accent:#f0ad4e;
+  --soft:#e5f4ff;
+  --border:#dcecf4;
+  --shadow:0 12px 30px #244b681c;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+html {
+  scroll-behavior:smooth;
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
+}
+
+body {
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
+  position:relative;
+}
+
+#worldScene {
+  position:fixed;
+  inset:0;
+  width:100%;
+  max-width:100%;
+  overflow:hidden;
+}
+body {
+  font-family:Nunito,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  transition:background .8s,color .8s;
+}
+h1,h2,h3,.brand {font-family:Fredoka,sans-serif}
+button {font:inherit;border:0;cursor:pointer}
+section {padding:70px 7%;position:relative}
+button:focus-visible,a:focus-visible,input:focus-visible {
+  outline:3px solid #e9ae4d;outline-offset:3px;
+}
+
+/* BACKGROUND */
+
+#worldScene {
+  position:fixed;inset:0;z-index:-2;overflow:hidden;
+  background:linear-gradient(#a9ddff,#e5f4d2 65%,#72b75d);
+  transition:background 1s;
+  pointer-events:none;
+}
+.sky {
+  position:absolute;inset:0;
+  background:linear-gradient(#83c9f5,#d7edff 55%,#f9e8bd);
+  transition:background 1s;
+}
+.sunScene {
+  position:absolute;top:8%;right:13%;width:90px;height:90px;
+  border-radius:50%;
+  background:radial-gradient(circle,#fff9bd,#ffd65f 65%,#ffbd43);
+  box-shadow:0 0 40px #ffe17b;
+  animation:float 5s infinite ease-in-out;
+}
+.moonScene {
+  display:none;position:absolute;top:9%;right:14%;
+  width:75px;height:75px;border-radius:50%;
+  background:#fff4c9;box-shadow:0 0 40px #fff2b5;
+  animation:float 5s infinite ease-in-out;
+}
+.cloud {
+  position:absolute;font-size:70px;opacity:.8;
+  animation:cloudMove 32s linear infinite;
+}
+.c1{top:12%;left:-120px}
+.c2{top:29%;left:-250px;animation-duration:42s;animation-delay:-12s}
+.bird {
+  position:absolute;top:25%;left:-100px;font-size:26px;
+  animation:birdMove 25s linear infinite;
+}
+.hill {
+  position:absolute;bottom:19%;left:-10%;width:120%;height:28%;
+  border-radius:50% 50% 0 0;background:#91c878;
+}
+.hill.back {
+  bottom:24%;background:#b6d992;transform:translateX(-8%);
+}
+.field {
+  position:absolute;bottom:0;width:100%;height:28%;
+  background:repeating-linear-gradient(175deg,transparent 0 18px,#4c9b48 19px 22px,transparent 23px 38px),
+  linear-gradient(#6dbb55,#367e3b);
+}
+.field:after {
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 45px,#d5e99a55 46px 49px,transparent 50px 85px);
+  animation:fieldMove 8s infinite alternate;
+}
+.plants {
+  position:absolute;bottom:7%;width:100%;display:flex;
+  justify-content:space-around;font-size:38px;
+}
+.plants span {animation:sway 3s infinite alternate}
+.farmer {
+  position:absolute;bottom:19%;left:17%;font-size:40px;
+  animation:farmerMove 8s infinite;
+}
+.star {
+  position:absolute;color:#fff5c7;font-size:19px;
+  animation:twinkle 2s infinite alternate;
+}
+.s1{top:10%;left:12%}.s2{top:22%;left:36%}
+.s3{top:9%;left:62%}.s4{top:35%;left:82%}
+.s5{top:16%;left:90%}.s6{top:39%;left:18%}
+.firefly {
+  position:absolute;width:7px;height:7px;border-radius:50%;
+  background:#edff9c;box-shadow:0 0 12px 5px #dfff7080;
+  animation:firefly 5s infinite;
+}
+.f1{left:15%;top:60%}.f2{left:32%;top:70%;animation-delay:-2s}
+.f3{left:52%;top:55%;animation-delay:-1s}
+.f4{left:70%;top:65%;animation-delay:-3s}
+.f5{left:88%;top:58%;animation-delay:-1.5s}
+
+body.theme-night {--bg:#0b1d32;--card:#19334beF;--text:#edf4ff;--muted:#b5cadb;--primary:#79b9e8;--accent:#ffd071;--soft:#24435d;--border:#36546c;--shadow:0 12px 30px #0005}
+body.theme-night #worldScene {background:#0b1d32}
+body.theme-night .sky {background:linear-gradient(#07152c,#142b49 58%,#29454e)}
+body.theme-night .sunScene,body.theme-night .cloud,body.theme-night .bird,
+body.theme-night .hill,body.theme-night .field,body.theme-night .plants,
+body.theme-night .farmer {display:none}
+body.theme-night .moonScene {display:block}
+body.theme-night .hill.night {
+  display:block;background:#193c3b;
+}
+body.theme-night .hill.night.back {background:#28534a}
+body.theme-night .field.night {
+  display:block;
+  background:repeating-linear-gradient(175deg,transparent 0 18px,#315d3e 19px 22px,transparent 23px 38px),
+  linear-gradient(#244c38,#102d2d);
+}
+body.theme-night .field.night:after {
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 45px,#b2d58a22 46px 49px,transparent 50px 85px);
+}
+body.theme-night nav {background:#10273ded}
+body.theme-night .brand,body.theme-night .links a {color:#eaf4ff}
+body.theme-night .hero {background:linear-gradient(120deg,#183d56e8,#254c57e8)}
+body.theme-night .hero h1 {color:#f0f5ff}
+body.theme-night .hero p {color:#d4e5ef}
+body.theme-night .mapsec,body.theme-night .learnsec {background:#122d42e8}
+body.theme-night .gameSec {background:linear-gradient(145deg,#1b3349e8,#293c4ee8)}
+body.theme-night .tips {background:#18384fe8}
+body.theme-night .head h2,body.theme-night .tips h2 {color:#edf5ff}
+body.theme-night .head p,body.theme-night .intro,body.theme-night .tips p {color:#c5d9e8}
+body.theme-night .panel,body.theme-night .weather,body.theme-night .game,
+body.theme-night .learn,body.theme-night .food-panel {
+  background:#eaf4f9f2;color:#244b68;
+}
+body.theme-night .learn h3,body.theme-night .game h3 {color:#244b68}
+body.theme-night .learn p,body.theme-night .gamecopy {color:#688397}
+body.theme-night footer {background:#081a2d}
+body.theme-night .theme-btn {background:#274966;color:#fff}
+body.theme-night .theme-btn.active {background:#e9b84d;color:#49330e}
+body.theme-night .music {background:#274966;color:white}
+
+@keyframes float {50%{transform:translateY(-13px)}}
+@keyframes cloudMove {to{transform:translateX(calc(100vw + 350px))}}
+@keyframes birdMove {to{transform:translate(120vw,-60px)}}
+@keyframes sway {to{transform:rotate(8deg)}}
+@keyframes farmerMove {50%{transform:translateX(75px)}}
+@keyframes fieldMove {to{transform:translateX(15px)}}
+@keyframes twinkle {to{opacity:1;transform:scale(1.2)}}
+@keyframes firefly {50%{transform:translate(25px,-30px);opacity:1}}
+@keyframes bob {50%{transform:translateY(-12px)}}
+@keyframes pop {from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes slide {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+
+/* SPLASH SCREEN BARU: 4 TRANSFORMASI GEOMETRI */
+
+#splash {
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 72%,#fff6d9 0%,transparent 48%),
+    linear-gradient(145deg,#aee3ff 0%,#e4f6ff 48%,#fff0ca 100%);
+  transition:opacity .8s,visibility .8s;
+}
+
+#splash.hide {
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+
+.splash-content {
+  position:relative;
+  z-index:3;
+  padding:20px;
+}
+
+/* SUN STAGE */
+.sun-stage {
+  width:260px;
+  height:245px;
+  margin:0 auto 12px;
+  display:grid;
+  place-items:center;
+  position:relative;
+  animation:sunTranslate 5.5s ease-in-out infinite;
+}
+
+.sun-stage:after {
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:5px;
+  width:130px;
+  height:15px;
+  border-radius:50%;
+  background:#e9ad3c35;
+  filter:blur(8px);
+  transform:translateX(-50%);
+  animation:sunShadow 3s ease-in-out infinite;
+}
+
+/* ROTASI */
+.sun-rays {
+  position:absolute;
+  width:218px;
+  height:218px;
+  border-radius:50%;
+  background:repeating-conic-gradient(
+    #ffbd45 0deg 7deg,
+    transparent 7deg 20deg
+  );
+  filter:drop-shadow(0 4px 8px #f7bd5260);
+  animation:sunRotate 13s linear infinite;
+}
+
+/* REFLEKSI */
+.sun-reflection {
+  width:154px;
+  height:154px;
+  position:relative;
+  z-index:2;
+  animation:sunReflect 4.8s ease-in-out infinite;
+  transform-style:preserve-3d;
+}
+
+/* DILATASI */
+.sun-core {
+  width:154px;
+  height:154px;
+  border-radius:50%;
+  position:relative;
+  background:radial-gradient(
+    circle at 34% 27%,
+    #fff8b4 0%,
+    #ffdc63 48%,
+    #ffad35 100%
+  );
+  box-shadow:
+    0 0 24px #ffca48,
+    0 0 55px #ffca4880,
+    0 0 100px #ffca4840;
+  animation:sunDilate 2.7s ease-in-out infinite;
+}
+
+/* WAJAH MATAHARI */
+.sun-face {
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:25px;
+  padding-top:4px;
+}
+
+.sun-eye {
+  width:11px;
+  height:16px;
+  background:#79501f;
+  border-radius:50%;
+  position:relative;
+}
+
+.sun-eye:after {
+  content:"";
+  position:absolute;
+  width:3px;
+  height:4px;
+  border-radius:50%;
+  background:white;
+  top:3px;
+  left:3px;
+}
+
+.sun-smile {
+  position:absolute;
+  width:31px;
+  height:16px;
+  left:50%;
+  top:91px;
+  transform:translateX(-50%);
+  border-bottom:4px solid #79501f;
+  border-radius:50%;
+}
+
+.sun-cheek {
+  position:absolute;
+  top:88px;
+  width:19px;
+  height:11px;
+  border-radius:50%;
+  background:#ff987f;
+}
+
+.sun-cheek.left {left:25px}
+.sun-cheek.right {right:25px}
+
+/* ORBIT */
+.sun-orbit {
+  position:absolute;
+  width:285px;
+  height:285px;
+  border:1px dashed #e9b75a75;
+  border-radius:50%;
+  animation:orbitSpin 18s linear infinite;
+}
+
+.orbit-dot {
+  position:absolute;
+  top:20px;
+  left:50%;
+  width:13px;
+  height:13px;
+  background:white;
+  border:3px solid #f5b944;
+  border-radius:50%;
+  box-shadow:0 0 12px #ffc84e;
+}
+
+/* SPARKLE */
+.sparkle {
+  position:absolute;
+  font-size:23px;
+  animation:sparkle 2s ease-in-out infinite;
+}
+
+.sparkle.a {left:4%;top:22%}
+
+.sparkle.b {
+  right:7%;
+  top:37%;
+  animation-delay:.6s;
+}
+
+.sparkle.c {
+  left:14%;
+  bottom:18%;
+  animation-delay:1.1s;
+}
+
+/* TITLE */
+.splash-title {
+  font:700 clamp(32px,7vw,52px) Fredoka,sans-serif;
+  letter-spacing:2px;
+  color:#285474;
+  opacity:0;
+  animation:splashText .8s ease 1s forwards;
+  text-shadow:0 3px 0 #ffffff80;
+}
+
+.splash-title span {color:#e9a345}
+
+.splash-subtitle {
+  margin-top:8px;
+  color:#62849a;
+  font-weight:900;
+  letter-spacing:3px;
+  font-size:12px;
+  opacity:0;
+  animation:splashText .8s ease 1.35s forwards;
+}
+
+.splash-caption {
+  margin-top:13px;
+  color:#7290a2;
+  font-size:12px;
+  font-weight:800;
+  opacity:0;
+  animation:splashText .8s ease 1.7s forwards;
+}
+
+/* NEXT BUTTON */
+.next-button {
+  margin-top:25px;
+  padding:13px 31px;
+  border-radius:30px;
+  color:white;
+  background:linear-gradient(135deg,#4b9bd0,#347fb7);
+  font-weight:900;
+  font-size:16px;
+  letter-spacing:1px;
+  border:0;
+  cursor:pointer;
+  box-shadow:
+    0 6px 0 #2d6b9a,
+    0 12px 22px #347fb733;
+  opacity:0;
+  transform:translateY(12px);
+  animation:nextAppear .7s ease 2.3s forwards;
+  transition:transform .2s,box-shadow .2s;
+}
+
+.next-button:hover {
+  transform:translateY(-3px);
+  box-shadow:
+    0 9px 0 #2d6b9a,
+    0 15px 25px #347fb744;
+}
+
+/* CLOUDS */
+.splash-cloud {
+  position:absolute;
+  font-size:70px;
+  opacity:.72;
+  animation:splashFloat 5s ease-in-out infinite;
+}
+
+.splash-cloud.one {left:8%;top:13%}
+
+.splash-cloud.two {
+  right:8%;
+  bottom:12%;
+  animation-delay:1s;
+}
+
+.splash-cloud.three {
+  right:16%;
+  top:18%;
+  font-size:43px;
+}
+
+/* BOTTOM TEXT */
+.splash-bottom {
+  position:absolute;
+  bottom:22px;
+  left:0;
+  right:0;
+  font-size:10px;
+  letter-spacing:2px;
+  font-weight:900;
+  color:#7899ad;
+  opacity:.8;
+}
+
+/* ANIMATIONS */
+
+/* 1. TRANSLASI */
+@keyframes sunTranslate {
+  0%,100% {transform:translate(0,18px)}
+  25% {transform:translate(-24px,-4px)}
+  50% {transform:translate(0,-18px)}
+  75% {transform:translate(24px,-4px)}
+}
+
+/* 2. REFLEKSI */
+@keyframes sunReflect {
+  0%,40%,100% {transform:rotateY(0deg)}
+  50%,90% {transform:rotateY(180deg)}
+}
+
+/* 3. DILATASI */
+@keyframes sunDilate {
+  0%,100% {transform:scale(.88)}
+  50% {transform:scale(1.12)}
+}
+
+/* 4. ROTASI */
+@keyframes sunRotate {
+  to {transform:rotate(360deg)}
+}
+
+@keyframes orbitSpin {
+  to {transform:rotate(-360deg)}
+}
+
+@keyframes sunShadow {
+  0%,100% {
+    transform:translateX(-50%) scale(.8);
+    opacity:.45;
+  }
+  50% {
+    transform:translateX(-50%) scale(1.2);
+    opacity:.8;
+  }
+}
+
+@keyframes sparkle {
+  0%,100% {
+    transform:scale(.7) rotate(0deg);
+    opacity:.5;
+  }
+  50% {
+    transform:scale(1.25) rotate(35deg);
+    opacity:1;
+  }
+}
+
+@keyframes splashText {
+  from {
+    opacity:0;
+    transform:translateY(14px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+@keyframes nextAppear {
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+@keyframes splashFloat {
+  50% {transform:translateY(-16px)}
+}
+
+/* RESPONSIVE */
+@media(max-width:560px) {
+  .sun-stage {
+    margin-bottom:-10px;
+  }
+
+  .sun-orbit {
+    width:245px;
+    height:245px;
+  }
+
+  .splash-cloud.one {
+    left:2%;
+    top:9%;
+  }
+
+  .splash-cloud.two {
+    right:2%;
+    bottom:8%;
+  }
+
+  .splash-caption {
+    font-size:11px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #splash * {
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+  }
+}
+
+/* NAME */
+
+#nameGate {
+  display:none;position:fixed;inset:0;z-index:99990;
+  align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(135deg,#dff3ffed,#fff0d9f2);
+  backdrop-filter:blur(9px);
+}
+#nameGate.show {display:flex;animation:pop .35s}
+.name-card {
+  width:min(460px,100%);padding:32px 25px;border-radius:28px;
+  background:white;box-shadow:0 25px 70px #28547430;text-align:center;
+}
+.name-sticker {font-size:60px;animation:bob 3s infinite}
+.name-card h2 {font:700 34px Fredoka;color:#285474;margin:10px}
+.name-card p {color:#718b9e;line-height:1.7;margin-bottom:18px}
+.name-card input {
+  width:100%;padding:14px;border:2px solid #dcecf6;
+  border-radius:15px;font:800 16px Nunito;text-align:center;
+}
+.name-start {margin-top:15px;width:100%;padding:14px;border-radius:15px;background:#438fc9;color:white;font-weight:900}
+
+/* NAV */
+
+nav {
+  position:sticky;top:0;z-index:1000;
+  background:#ffffffed;backdrop-filter:blur(12px);
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:14px 6%;box-shadow:var(--shadow);
+}
+.brand {font-size:25px;color:#438fc9;font-weight:700}
+.brand span {color:#e9a345}
+.links {display:flex;gap:18px}
+.links a {color:#244b68;text-decoration:none;font-size:14px;font-weight:900}
+.nav-actions {display:flex;gap:7px;align-items:center}
+.music,.theme-btn {
+  padding:10px 13px;border-radius:25px;font-weight:900;font-size:12px;
+  background:#fff0c8;color:#805d1d;
+}
+.theme-btn {background:#e6f4ff;color:#376d91}
+.theme-btn.active {background:#ffd66d;color:#664817}
+
+/* HERO */
+
+.hero {
+  padding:65px 8%;min-height:510px;display:grid;
+  grid-template-columns:1.1fr .9fr;align-items:center;
+  background:linear-gradient(130deg,#e6f6ffdf,#fff4dcef 70%,#fce5e9df);
+}
+.tag {color:#d99a43;font-weight:900;letter-spacing:2px;font-size:12px}
+.hero h1 {font-size:clamp(42px,6vw,70px);line-height:1.05;margin:14px 0;color:#285474}
+.hero h1 span {color:#e9a345}
+.hero p {max-width:540px;line-height:1.8;margin:18px 0;color:#365d78}
+.primary {background:#438fc9;color:white;padding:14px 22px;border-radius:28px;font-weight:900;box-shadow:0 6px 0 #2d6b9a}
+.art {position:relative;display:grid;place-items:center;min-height:300px;font-size:145px}
+.art .sun {position:absolute;right:8%;top:0;font-size:70px;animation:rotate 25s linear infinite}
+.art .cloud {position:absolute;left:0;top:15px;font-size:65px}
+.art .girl {animation:bob 3s infinite}
+.bubble {position:absolute;bottom:0;background:white;border-radius:20px;padding:12px 18px;font-size:14px;font-weight:900;box-shadow:var(--shadow)}
+
+/* SECTION */
+
+.head {text-align:center;margin-bottom:32px}
+.head h2 {font-size:clamp(30px,4vw,43px);margin:8px;color:#285474}
+.head p {color:#718b9e;line-height:1.7}
+.mapsec,.learnsec {background:#ffffffd9}
+.maplayout {display:grid;grid-template-columns:1.4fr .8fr;gap:20px}
+.panel,.weather,.game,.learn {
+  padding:20px;background:var(--card);border-radius:24px;box-shadow:var(--shadow);
+}
+.panel {background:#f4faffed}
+#map {height:450px;width:100%;border-radius:17px;border:4px solid white;z-index:1}
+.mapbuttons {display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.locbtn {background:#2d91c9;color:white;padding:12px 17px;border-radius:25px;font-weight:900}
+.locbtn:disabled {opacity:.6}
+.hint {font-size:12px;color:#7890a1;margin-top:10px;line-height:1.6}
+.side {display:flex;flex-direction:column;gap:15px}
+.search {padding:13px;border:2px solid #e1edf5;border-radius:13px;font:inherit;width:100%}
+.weather {background:linear-gradient(145deg,#e4f4ff,#fff8e8);flex:1;color:#244b68}
+.wtop {display:flex;justify-content:space-between;align-items:center}
+.wicon {font-size:55px}
+.temp {font:62px Fredoka;color:#e9a345;margin:12px 0}
+.desc {font-weight:900}
+.stats {display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.stat {background:#ffffffc9;border-radius:13px;padding:12px;font-size:12px;font-weight:800}
+.stat b {display:block;font-size:17px;margin-top:4px}
+.status {font-size:12px;margin-top:12px;color:#5087a7;font-weight:900}
+
+
+/* SIMULASI SUHU INTERAKTIF */
+
+.simsec {
+  background:#ffffffd9;
+}
+
+.simulator {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:26px;
+  padding:26px;
+  box-shadow:var(--shadow);
+  color:var(--text);
+}
+
+.sim-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+.sim-label {
+  font-size:13px;
+  font-weight:900;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+
+.sim-main-temp {
+  font:700 56px Fredoka,sans-serif;
+  color:var(--text);
+  margin-top:3px;
+}
+
+.sim-main-temp span {
+  font-size:30px;
+}
+
+.sim-category {
+  padding:11px 18px;
+  border-radius:30px;
+  background:#d8f8e9;
+  color:#147653;
+  font-size:14px;
+  font-weight:900;
+  text-align:center;
+}
+
+.sim-control {
+  display:grid;
+  grid-template-columns:66px 1fr 66px;
+  align-items:center;
+  gap:16px;
+  margin:22px 0 8px;
+}
+
+.sim-adjust {
+  width:66px;
+  height:66px;
+  border-radius:20px;
+  background:var(--card);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-size:28px;
+  font-weight:900;
+  box-shadow:0 3px 7px #244b6810;
+  transition:.2s;
+}
+
+.sim-adjust:hover {
+  transform:translateY(-3px);
+  background:var(--soft);
+}
+
+.sim-range {
+  width:100%;
+  height:13px;
+  border-radius:20px;
+  appearance:none;
+  -webkit-appearance:none;
+  cursor:pointer;
+  background:linear-gradient(
+    90deg,
+    #2052d5,
+    #08b9c8,
+    #13bb80,
+    #f5cb32,
+    #f28b20,
+    #dc2929
+  );
+}
+
+.sim-range::-webkit-slider-thumb {
+  appearance:none;
+  -webkit-appearance:none;
+  width:27px;
+  height:27px;
+  border:5px solid #18243a;
+  border-radius:50%;
+  background:white;
+  box-shadow:0 3px 8px #0003;
+}
+
+.sim-range::-moz-range-thumb {
+  width:19px;
+  height:19px;
+  border:5px solid #18243a;
+  border-radius:50%;
+  background:white;
+  box-shadow:0 3px 8px #0003;
+}
+
+.sim-scale {
+  display:flex;
+  justify-content:space-between;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:800;
+  padding:0 5px;
+  margin-bottom:25px;
+}
+
+.sim-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+
+.sim-unit {
+  border:2px solid var(--border);
+  border-radius:22px;
+  padding:17px;
+  min-width:0;
+  background:var(--card);
+}
+
+.sim-unit:nth-child(1) {border-color:#b9dafa}
+.sim-unit:nth-child(2) {border-color:#f4df91}
+.sim-unit:nth-child(3) {border-color:#e3cef8}
+.sim-unit:nth-child(4) {border-color:#a9e8d2}
+
+.sim-unit-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:5px;
+  font-size:14px;
+  font-weight:1000;
+  margin-bottom:12px;
+}
+
+.sim-unit:nth-child(1) .sim-unit-title {color:#2867b6}
+.sim-unit:nth-child(2) .sim-unit-title {color:#a65a19}
+.sim-unit:nth-child(3) .sim-unit-title {color:#8744b8}
+.sim-unit:nth-child(4) .sim-unit-title {color:#16856b}
+
+.sim-symbol {
+  padding:5px 10px;
+  border-radius:10px;
+  background:var(--soft);
+  font-size:12px;
+}
+
+.sim-value {
+  width:100%;
+  padding:12px 9px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:var(--card);
+  color:var(--text);
+  font:700 27px Fredoka,sans-serif;
+  text-align:center;
+}
+
+.sim-formula {
+  border-top:1px solid var(--border);
+  margin-top:14px;
+  padding-top:12px;
+  font-size:12px;
+  line-height:1.8;
+  color:var(--muted);
+}
+
+.sim-formula strong {
+  display:block;
+  color:var(--text);
+  margin-bottom:3px;
+}
+
+.sim-description {
+  margin-top:17px;
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+body.theme-night .simsec {
+  background:#122d42e8;
+}
+
+body.theme-night .sim-category {
+  background:#d8f8e9;
+  color:#147653;
+}
+
+@media(max-width:850px) {
+  .sim-grid {
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+
+@media(max-width:560px) {
+  .simulator {
+    padding:17px;
+  }
+
+  .sim-control {
+    grid-template-columns:48px 1fr 48px;
+    gap:8px;
+  }
+
+  .sim-adjust {
+    width:48px;
+    height:48px;
+    border-radius:15px;
+  }
+
+  .sim-main-temp {
+    font-size:45px;
+  }
+
+  .sim-grid {
+    gap:9px;
+  }
+
+  .sim-unit {
+    padding:12px;
+  }
+
+  .sim-value {
+    font-size:22px;
+  }
+
+  .sim-unit-title {
+    font-size:12px;
+  }
+}
+
+
+/* BODY EFFECTS */
+
+.bodysec {background:#eaf6ffdd}
+.body-intro {max-width:720px;text-align:center;margin:-12px auto 28px;line-height:1.8;color:var(--muted)}
+.bodyGrid {display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.body-card {
+  background:var(--card);border-radius:22px;padding:22px;
+  box-shadow:var(--shadow);border:2px solid transparent;
+}
+.body-card h3 {font:600 23px Fredoka;margin:8px 0;color:#285474}
+.body-card p {font-size:14px;line-height:1.8;color:#718b9e}
+.body-card .ico {font-size:38px}
+.body-card .advice {margin-top:12px;background:#eaf6ff;padding:12px;border-radius:13px;font-size:13px;line-height:1.7;color:#355d79}
+body.theme-night .body-card {background:#eaf4f9;color:#244b68}
+body.theme-night .body-card h3 {color:#285474}
+body.theme-night .body-card p {color:#718b9e}
+.impact-live {
+  background:linear-gradient(120deg,#fff0d9,#e8f6ff);
+  border-radius:22px;padding:22px;margin-bottom:18px;
+  color:#244b68;box-shadow:var(--shadow);
+}
+.impact-live h3 {font:600 23px Fredoka;margin-bottom:8px}
+.impact-live p {line-height:1.8;font-size:14px}
+.source-note {font-size:11px!important;margin-top:12px;color:#718b9e}
+
+/* DUA INFORMASI PENGARUH SUHU */
+
+.impact-columns {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+  margin-top:20px;
+}
+
+.impact-box {
+  padding:20px;
+  border-radius:18px;
+  background:#ffffffc9;
+  border:2px solid #dcecf4;
+}
+
+.actual-box {
+  border-color:#a9d7f3;
+}
+
+.simulated-box {
+  border-color:#f3d59a;
+}
+
+.impact-label {
+  font-size:11px;
+  font-weight:1000;
+  letter-spacing:1px;
+  margin-bottom:12px;
+  color:#64869e;
+}
+
+.impact-box h4 {
+  font:600 20px Fredoka,sans-serif;
+  color:#285474;
+  margin-bottom:10px;
+}
+
+.impact-box p {
+  font-size:13px;
+  line-height:1.8;
+  color:#55748a;
+  white-space:pre-line;
+}
+
+body.theme-night .impact-box {
+  background:#ffffffed;
+}
+
+@media(max-width:650px) {
+  .impact-columns {
+    grid-template-columns:1fr;
+  }
+}
+
+/* GAME */
+
+.gameSec {background:linear-gradient(145deg,#fff1e6dd,#fff8d9dd,#e7f5ffdd)}
+.intro {max-width:680px;margin:-15px auto 28px;text-align:center;color:#688397;line-height:1.8}
+.game {max-width:1100px;margin:auto;display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;padding:24px}
+.character {
+  min-height:430px;border-radius:22px;
+  background:linear-gradient(160deg,#d9f0ff,#fce7ef);
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;position:relative;overflow:hidden;
+}
+.character:before {
+  content:"";position:absolute;width:260px;height:260px;
+  border-radius:50%;background:#ffffff80;
+}
+.char-scene {position:relative;z-index:2;width:220px;height:300px;display:flex;align-items:center;flex-direction:column}
+.char-head {font-size:68px;line-height:1.2;z-index:4;filter:drop-shadow(0 3px 2px #0001)}
+.char-body {
+  width:100px;height:115px;margin-top:-2px;border-radius:30px 30px 15px 15px;
+  background:#f4c5a5;position:relative;z-index:3;
+  border:3px solid #ffffffb0;
+}
+.char-top {
+  position:absolute;inset:0;border-radius:27px 27px 12px 12px;
+  display:grid;place-items:center;font-size:62px;
+}
+.char-bottom {
+  width:94px;height:85px;display:grid;place-items:center;
+  font-size:55px;position:relative;z-index:2;margin-top:-3px;
+}
+.char-shoes {font-size:37px;margin-top:-2px;z-index:3}
+.char-accessory {
+  position:absolute;top:15px;right:0;font-size:35px;z-index:6;
+}
+.char-outer {
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  font-size:78px;
+  z-index:5;
+  pointer-events:none;
+}
+.char-name {
+  position:relative;z-index:5;background:#fff4ce;color:#8c6425;
+  padding:7px 16px;border-radius:20px;font-size:14px;font-weight:1000;
+  margin-top:5px;
+}
+.char-status {
+  position:relative;z-index:5;background:white;border-radius:17px;
+  padding:10px 15px;margin-top:10px;font-size:12px;font-weight:900;
+  box-shadow:var(--shadow);text-align:center;
+}
+.game h3 {font:600 25px Fredoka;margin-bottom:8px;color:#285474}
+.gamecopy {color:#718b9e;line-height:1.7;margin-bottom:14px}
+.challenge {background:#edf7ff;border-radius:16px;padding:14px;line-height:1.7;font-weight:800;margin-bottom:15px;color:#244b68}
+.wardrobe {background:#f6faff;border-radius:18px;padding:14px}
+.wardrobe-title {font:600 19px Fredoka;margin-bottom:10px;color:#285474}
+.wardrobe-tabs {display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.wardrobe-tab {
+  padding:9px 13px;border-radius:20px;background:#e6eff6;
+  color:#45677e;font-size:12px;font-weight:900;
+}
+.wardrobe-tab.active {background:#438fc9;color:white}
+.clothes-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.clothing {
+  min-height:100px;border:2px solid transparent;border-radius:14px;
+  background:white;padding:10px 5px;text-align:center;color:#244b68;
+  transition:.2s;
+}
+.clothing:hover {transform:translateY(-3px);border-color:#91c7e8}
+.clothing.selected {border-color:#e8ad4c;background:#fff5df}
+.clothing .emoji {display:block;font-size:34px;margin-bottom:5px}
+.clothing strong {font-size:11px}
+.game-actions {display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.secondary {background:#e8f3fa;color:#376d91;padding:11px 16px;border-radius:25px;font-weight:900}
+.evaluate {background:#eaa746;color:white;padding:12px 17px;border-radius:25px;font-weight:900}
+.result {display:none;padding:14px;border-radius:14px;margin-top:13px;font-weight:900;line-height:1.7}
+.result.show {display:block;animation:pop .3s}
+.score {margin-top:14px;color:#d99a43;font-weight:900}
+.outfit-note {font-size:12px;color:#718b9e;line-height:1.6;margin-top:10px}
+
+/* FOOD */
+
+.food-panel {
+  margin-top:20px;padding:22px;border-radius:24px;
+  background:linear-gradient(120deg,#fff0d9f2,#fff8edf2 55%,#e8f6fff2);
+  box-shadow:var(--shadow);
+}
+.food-head {display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.food-icon {font-size:38px}
+.food-head h3 {font:600 24px Fredoka;color:#285474}
+.food-head p {font-size:12px;color:#7990a0}
+.food-toggle {
+  width:100%;background:linear-gradient(135deg,#f2ad48,#e58c35);
+  color:white;padding:14px;border-radius:16px;font-weight:900;
+}
+.food-list {display:none;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:16px}
+.food-list.show {display:grid}
+.food-item {background:white;border:2px solid #f4dfbd;border-radius:17px;padding:15px;text-align:center;cursor:pointer;color:#805d32}
+.food-item .food-emoji {font-size:38px}
+.food-item strong {display:block;margin:7px 0;font-size:14px}
+.food-item small {color:#8495a0;font-size:11px}
+.food-detail {display:none;margin-top:10px;padding:10px;background:#fff3d9;border-radius:12px;font-size:12px;line-height:1.5}
+.food-item.open .food-detail {display:block}
+
+/* LEARNING */
+
+.learnGrid {display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.learn {cursor:pointer;border:2px solid transparent;transition:.2s}
+.learn:hover {transform:translateY(-4px);border-color:#b7dff4}
+.learn .ico {font-size:36px}
+.learn h3 {margin:8px 0;color:#285474}
+.learn p,.detail {font-size:14px;line-height:1.7;color:#718b9e}
+.detail {display:none;background:#eaf6ff;border-radius:13px;padding:13px;margin-top:12px;color:#355d79}
+.learn.active .detail {display:block}
+.click {font-size:11px;color:#d99a43;font-weight:900;margin-top:10px}
+
+/* TIPS & FOOTER */
+
+.tips {background:#eaf6ffdd;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px}
+.tipart {text-align:center;font-size:100px}
+.tips h2 {font-size:34px;margin-bottom:12px;color:#285474}
+.tips p {line-height:1.8;color:#688397}
+footer {text-align:center;background:#254d69;color:white;padding:35px 15px}
+footer p {color:#c5deee;line-height:1.8;font-size:13px}
+.small {font-size:11px;margin-top:15px}
+
+@media(max-width:850px) {
+  .hero {grid-template-columns:1fr;text-align:center}
+  .hero p {margin:18px auto}
+  .maplayout,.game,.tips {grid-template-columns:1fr}
+  .learnGrid {grid-template-columns:repeat(2,1fr)}
+  .links {gap:10px}
+}
+@media(max-width:560px) {
+  nav {padding:12px 4%;flex-wrap:wrap}
+  .brand {font-size:21px}
+  .links {order:3;width:100%;justify-content:center}
+  .links a {font-size:11px}
+  .nav-actions {width:100%;justify-content:center}
+  section {padding:52px 5%}
+  #map {height:360px}
+  .learnGrid,.bodyGrid {grid-template-columns:1fr}
+  .game {padding:14px}
+  .food-list {grid-template-columns:1fr}
+  .clothes-grid {grid-template-columns:repeat(3,1fr)}
+  .temp {font-size:52px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+}
+/* MENCEGAH WEBSITE BERGESER KE KANAN */
+html, body {
+  overflow-x: clip !important;
+  max-width: 100%;
+}
+
+body > * {
+  max-width: 100%;
+}
+
+img, iframe, video, canvas {
+  max-width: 100%;
+}
+
+#map {
+  max-width: 100%;
+}
+.sim-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: center;
+  padding: 4px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.sim-input::-webkit-inner-spin-button,
+.sim-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.sim-input:focus {
+  outline: 2px solid #8bafff;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="worldScene">
+  <div class="sky"></div>
+  <div class="sunScene"></div>
+  <div class="moonScene"></div>
+  <div class="cloud c1">☁️</div>
+  <div class="cloud c2">☁️</div>
+  <div class="bird">🕊️</div>
+  <div class="star s1">✦</div><div class="star s2">✧</div>
+  <div class="star s3">✦</div><div class="star s4">✧</div>
+  <div class="star s5">✦</div><div class="star s6">✧</div>
+  <div class="hill back"></div><div class="hill"></div>
+  <div class="hill night back"></div><div class="hill night"></div>
+  <div class="field"></div><div class="field night"></div>
+  <div class="plants">
+    <span>🌾</span><span>🌿</span><span>🌾</span><span>🌿</span>
+    <span>🌾</span><span>🌿</span><span>🌾</span>
+  </div>
+  <div class="farmer">👨‍🌾</div>
+  <div class="firefly f1"></div><div class="firefly f2"></div>
+  <div class="firefly f3"></div><div class="firefly f4"></div>
+  <div class="firefly f5"></div>
+</div>
+
+
+<!-- SPLASH SCREEN BARU -->
+<div id="splash">
+
+  <div class="splash-cloud one">☁️</div>
+  <div class="splash-cloud two">☁️</div>
+  <div class="splash-cloud three">☁️</div>
+
+  <div class="sparkle a">✦</div>
+  <div class="sparkle b">✧</div>
+  <div class="sparkle c">✦</div>
+
+  <div class="splash-content">
+
+    <div class="sun-stage">
+
+      <div class="sun-orbit">
+        <span class="orbit-dot"></span>
+      </div>
+
+      <div class="sun-rays"></div>
+
+      <div class="sun-reflection">
+
+        <div class="sun-core">
+
+          <div class="sun-face">
+            <div class="sun-eye"></div>
+            <div class="sun-eye"></div>
+          </div>
+
+          <div class="sun-cheek left"></div>
+          <div class="sun-cheek right"></div>
+          <div class="sun-smile"></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="splash-title">
+      ATMOSFERA <span>JATIM</span>
+    </div>
+
+    <div class="splash-subtitle">
+      JELAJAHI CUACA • KENALI SUHU
+    </div>
+
+    <div class="splash-caption">
+      Matahari bergerak dengan 4 transformasi
+    </div>
+
+    <button class="next-button" id="nextButton" type="button">
+      NEXT →
+    </button>
+
+  </div>
+
+  <div class="splash-bottom">
+    A LITTLE SUNSHINE FOR YOUR DAY
+  </div>
+
+</div>
+
+
+<!-- NAME SCREEN -->
+<div id="nameGate">
+  <div class="name-card">
+    <div class="name-sticker">🌤️👋</div>
+    <h2>Hai, Penjelajah!</h2>
+    <p>Sebelum mulai keliling Jawa Timur, kenalan dulu, yuk. Siapa nama kamu?</p>
+    <input id="visitorNameInput" maxlength="22" placeholder="Ketik nama kamu...">
+    <button class="name-start" id="startJourney">MULAI JELAJAHI ✨</button>
+  </div>
+</div>
+
+<nav>
+  <div class="brand">☀ Atmosfera <span>Jatim</span></div>
+  <div class="links">
+    <a href="#home">Beranda</a>
+    <a href="#peta">Peta</a>
+    <a href="#game">Game</a>
+    <a href="#tubuh">Pengaruh Suhu</a>
+    <a href="#belajar">Belajar</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-btn active" id="morningBtn">☀ Pagi</button>
+    <button class="theme-btn" id="nightBtn">☾ Malam</button>
+    <button class="music" id="musicBtn">♫ Musik: OFF</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="home">
+  <div>
+    <div class="tag">EXPLORE THE WEATHER OF EAST JAVA</div>
+    <h1>Kenali Cuaca,<br><span>Jelajahi Jatim!</span></h1>
+    <p>Yuk, berpetualang mengenal suhu dan cuaca di berbagai daerah Jawa Timur. Cari tahu cuaca hari ini, pengaruhnya pada tubuh, dan pakaian yang cocok untuk digunakan!</p>
+    <button class="primary" onclick="document.querySelector('#peta').scrollIntoView({behavior:'smooth'})">Mulai Petualangan →</button>
+  </div>
+  <div class="art">
+    <div class="sun">☁️</div>
+    <div class="cloud">☁️</div>
+    <div class="girl" id="heroAvatar">🌤️</div>
+    <div class="bubble" id="heroGreeting">Siap menjelajah, Penjelajah?</div>
+  </div>
+</header>
+
+<!-- MAP -->
+<section class="mapsec" id="peta">
+  <div class="head">
+    <div class="tag">WEATHER EXPLORER</div>
+    <h2>Jelajahi Peta Jawa Timur</h2>
+    <p>Pilih kota atau kabupaten untuk melihat kondisi cuaca terkini.</p>
+  </div>
+
+  <div class="maplayout">
+    <div class="panel">
+      <div id="map"></div>
+      <div class="mapbuttons">
+        <button class="locbtn" id="locationBtn">📍 Lokasi Saya</button>
+      </div>
+      <p class="hint" id="locationStatus">Klik penanda kota untuk melihat cuacanya.</p>
+    </div>
+    <div class="side">
+      <input class="search" id="search" list="cityList" placeholder="🔎 Cari nama daerah...">
+      <datalist id="cityList"></datalist>
+      <div class="weather">
+        <div class="wtop">
+          <div><small>KONDISI CUACA</small><h3 id="cityName">Kota Malang</h3></div>
+          <div class="wicon" id="wicon">⏳</div>
+        </div>
+        <div class="temp" id="temp">--°C</div>
+        <div class="desc" id="desc">Memuat cuaca...</div>
+        <div class="stats">
+          <div class="stat">🌡️ Terasa seperti<b id="feels">--°C</b></div>
+          <div class="stat">💧 Kelembapan<b id="humidity">--%</b></div>
+          <div class="stat">💨 Angin<b id="wind">-- km/j</b></div>
+          <div class="stat">🕒 Waktu data<b id="time">--</b></div>
+        </div>
+        <p class="status" id="status">Mengambil data cuaca...</p>
+        <p class="hint">Data kondisi saat ini dari Open-Meteo. Memerlukan internet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SIMULASI SUHU -->
+
+<section class="simsec" id="simulasi">
+  <div class="head">
+    <div class="tag">INTERACTIVE TEMPERATURE LAB</div>
+    <h2>Yuk, Eksplorasi Suhu! 🌡️</h2>
+    <p>
+      Atur suhu sesuai keinginanmu dan lihat bagaimana
+      perubahan suhu memengaruhi berbagai hal.
+    </p>
+  </div>
+
+  <div class="simulator">
+
+    <div class="sim-top">
+      <div>
+        <div class="sim-label">SUHU SIMULASI</div>
+        <div class="sim-main-temp">
+          <span id="simTemp">26</span> <span>°C</span>
+        </div>
+      </div>
+
+      <div class="sim-category" id="simCategory">
+        Normal / Suhu Nyaman
+      </div>
+    </div>
+
+    <div class="sim-control">
+      <button class="sim-adjust" id="simMinus" aria-label="Kurangi suhu">−</button>
+
+      <input
+        type="range"
+        class="sim-range"
+        id="simSlider"
+        min="-15"
+        max="55"
+        step="1"
+        value="26"
+        aria-label="Atur suhu simulasi"
+      >
+
+      <button class="sim-adjust" id="simPlus" aria-label="Tambah suhu">+</button>
+    </div>
+
+    <div class="sim-scale">
+      <span>−15°C</span>
+      <span>5°C</span>
+      <span>26°C</span>
+      <span>38°C</span>
+      <span>55°C</span>
+    </div>
+    <div class="sim-grid">
+
+      <div class="sim-unit">
+        <div class="sim-unit-title">
+          CELSIUS <span class="sim-symbol">°C</span>
+        </div>
+        <input class="sim-value sim-input" id="simCelsius" type="number" step="any" value="26">
+        <div class="sim-formula">
+          <strong>°C = suhu awal</strong>
+          Nilai suhu yang kamu pilih.
+        </div>
+      </div>
+    
+      <div class="sim-unit">
+        <div class="sim-unit-title">
+          FAHRENHEIT <span class="sim-symbol">°F</span>
+        </div>
+        <input class="sim-value sim-input" id="simFahrenheit" type="number" step="any" value="78.8">
+        <div class="sim-formula">
+          <strong>°F = (9/5 × °C) + 32</strong>
+          Konversi dari Celsius ke Fahrenheit.
+        </div>
+      </div>
+    
+      <div class="sim-unit">
+        <div class="sim-unit-title">
+          KELVIN <span class="sim-symbol">K</span>
+        </div>
+        <input class="sim-value sim-input" id="simKelvin" type="number" step="any" value="299.15">
+        <div class="sim-formula">
+          <strong>K = °C + 273,15</strong>
+          Konversi dari Celsius ke Kelvin.
+        </div>
+      </div>
+    
+      <div class="sim-unit">
+        <div class="sim-unit-title">
+          REAMUR <span class="sim-symbol">°R</span>
+        </div>
+        <input class="sim-value sim-input" id="simReamur" type="number" step="any" value="20.8">
+        <div class="sim-formula">
+          <strong>°R = 4/5 × °C</strong>
+          Konversi dari Celsius ke Réaumur.
+        </div>
+      </div>
+    
+    </div>
+
+    <p class="sim-description">
+      Geser tombol atau tekan + dan − untuk mengubah suhu.
+      Seluruh hasil konversi dan informasi dampak tubuh akan diperbarui otomatis.
+    </p>
+
+  </div>
+</section>
+
+
+<!-- BODY EFFECT -->
+<section class="bodysec" id="tubuh">
+  <div class="head">
+    <div class="tag">WEATHER & YOUR BODY</div>
+    <h2>Bagaimana Suhu Memengaruhi Tubuh? 🧍🏻‍♀️</h2>
+    <p>Kenali respons tubuh terhadap perubahan cuaca.</p>
+  </div>
+
+  <p class="body-intro">
+    Suhu lingkungan dapat memengaruhi cara tubuh mengatur panas.
+    Atur suhu pada fitur simulasi di atas untuk mengetahui
+bagaimana suhu tersebut dapat memengaruhi tubuh manusia.
+  </p>
+
+  <div class="impact-live">
+
+    <h3 id="impactTitle">🌤️ Pengaruh Suhu terhadap Tubuh</h3>
+  
+    <p id="impactText">
+      Pilih daerah pada peta dan atur suhu simulasi untuk melihat pengaruhnya terhadap tubuh.
+    </p>
+  
+    <div class="impact-columns">
+  
+      <!-- SUHU AKTUAL -->
+      <div class="impact-box actual-box">
+        <div class="impact-label">📍 SUHU AKTUAL WILAYAH</div>
+        <h4 id="actualImpactTitle">Menunggu data cuaca...</h4>
+        <p id="actualImpactText">
+          Informasi akan muncul setelah data cuaca berhasil dimuat.
+        </p>
+      </div>
+  
+      <!-- SUHU SIMULASI -->
+      <div class="impact-box simulated-box">
+        <div class="impact-label">🌡️ SUHU PILIHAN PENGUNJUNG</div>
+        <h4 id="simImpactTitle">Suhu simulasi: 26°C</h4>
+        <p id="simImpactText">
+          Atur suhu melalui fitur simulasi untuk melihat pengaruhnya terhadap tubuh.
+        </p>
+      </div>
+  
+    </div>
+  
+    <p class="source-note">
+      Informasi edukasi umum, bukan diagnosis medis. Dampak suhu dipengaruhi oleh
+      durasi paparan, kelembapan, angin, aktivitas, dan kondisi setiap orang.
+      Suhu simulasi merupakan ilustrasi, bukan pengukuran kondisi nyata.
+    </p>
+  
+  </div>
+
+</section>
+
+<!-- DRESS UP GAME -->
+<section class="gameSec" id="game">
+  <div class="head">
+    <div class="tag">LET'S PLAY</div>
+    <h2>Weather Style Studio ✨</h2>
+  </div>
+  <p class="intro">Jadilah stylist! Pilih pakaian satu per satu, padukan warna dan aksesori, lalu buat karakter siap menghadapi cuaca di daerah pilihanmu.</p>
+
+  <div class="game">
+    <!-- CHARACTER -->
+    <div class="character">
+      <div class="char-scene">
+        <div class="char-accessory" id="charAccessory"></div>
+        <div class="char-head">👧🏻</div>
+        <div class="char-body" id="charBody">
+  <div class="char-top" id="charTop">👕</div>
+  <div class="char-outer" id="charOuter"></div>
+</div>
+        <div class="char-bottom" id="charBottom">👖</div>
+        <div class="char-shoes" id="charShoes">👟</div>
+      </div>
+      <div class="char-name" id="avatarName">Nama Penjelajah</div>
+      <div class="char-status" id="outfitLabel">Ayo pilih outfit!</div>
+    </div>
+
+    <!-- WARDROBE -->
+    <div>
+      <h3>👗 Lemari Pakaian</h3>
+      <p class="gamecopy">Klik kategori, lalu pilih pakaian yang ingin dipasangkan ke karakter. Kamu bebas memadukan gaya!</p>
+
+      <div class="challenge" id="challenge">
+        📍 Pilih daerah di peta untuk mengetahui cuaca dan memulai tantangan.
+      </div>
+
+      <div class="wardrobe">
+        <div class="wardrobe-title">Pilih kategori pakaian</div>
+        <div class="wardrobe-tabs" id="wardrobeTabs">
+          <button class="wardrobe-tab active" data-category="top">👕 Atasan</button>
+          <button class="wardrobe-tab" data-category="bottom">👖 Bawahan</button>
+          <button class="wardrobe-tab" data-category="outer">🧥 Jaket</button>
+          <button class="wardrobe-tab" data-category="shoes">👟 Sepatu</button>
+          <button class="wardrobe-tab" data-category="accessory">🎀 Aksesori</button>
+        </div>
+        <div class="clothes-grid" id="clothesGrid"></div>
+      </div>
+
+      <div class="game-actions">
+        <button class="evaluate" id="evaluateBtn">✨ Nilai Outfit-ku</button>
+        <button class="secondary" id="resetOutfit">↻ Ulangi</button>
+      </div>
+      <div class="result" id="gameResult"></div>
+      <div class="score">⭐ Skor kamu: <span id="score">0</span></div>
+      <p class="outfit-note">Tips: tidak harus memakai semua aksesori. Pilih pakaian yang nyaman dan sesuai kondisi cuaca.</p>
+    </div>
+  </div>
+
+  <!-- FOOD -->
+  <div class="food-panel">
+    <div class="food-head">
+      <div class="food-icon">🍜</div>
+      <div>
+        <h3>Weather Bites — Rekomendasi Rasa!</h3>
+        <p>Ide menu yang bisa dinikmati sesuai suasana cuaca.</p>
+      </div>
+    </div>
+    <button class="food-toggle" id="foodToggle">🍽️ Buka Rekomendasi Makanan</button>
+    <div class="food-list" id="foodList"></div>
+  </div>
+</section>
+
+<!-- LEARNING -->
+<section class="learnsec" id="belajar">
+  <div class="head">
+    <div class="tag">MINI LEARNING</div>
+    <h2>Kenali Tentang Suhu</h2>
+    <p>Klik kartu untuk membuka penjelasannya.</p>
+  </div>
+  <div class="learnGrid">
+    <article class="learn" onclick="toggleLearn(this)">
+      <div class="ico">🌡️</div><h3>Apa itu suhu?</h3>
+      <p>Suhu menunjukkan tingkat panas atau dinginnya suatu benda maupun udara.</p>
+      <div class="detail">Suhu adalah besaran yang menyatakan derajat panas atau dingin. Suhu udara dapat diukur menggunakan termometer. Satuan yang umum digunakan di Indonesia adalah derajat Celsius (°C).</div>
+      <div class="click">KLIK UNTUK MEMBUKA +</div>
+    </article>
+    <article class="learn" onclick="toggleLearn(this)">
+      <div class="ico">☀️</div><h3>Suhu panas</h3>
+      <p>Udara terasa panas ketika suhu lingkungan meningkat.</p>
+      <div class="detail">Ketika suhu tinggi, tubuh mengeluarkan keringat untuk melepaskan panas. Panas berlebihan dapat meningkatkan risiko dehidrasi dan gangguan akibat panas.</div>
+      <div class="click">KLIK UNTUK MEMBUKA +</div>
+    </article>
+    <article class="learn" onclick="toggleLearn(this)">
+      <div class="ico">❄️</div><h3>Suhu dingin</h3>
+      <p>Udara dingin membuat tubuh perlu mempertahankan panas.</p>
+      <div class="detail">Tubuh dapat menggigil untuk menghasilkan panas. Pakaian berlapis membantu menjaga kenyamanan ketika berada di lingkungan dingin.</div>
+      <div class="click">KLIK UNTUK MEMBUKA +</div>
+    </article>
+    <article class="learn" onclick="toggleLearn(this)">
+      <div class="ico">🌧️</div><h3>Cuaca hujan</h3>
+      <p>Hujan terjadi ketika titik-titik air jatuh dari awan.</p>
+      <div class="detail">Hujan dapat membuat lingkungan lebih sejuk. Namun, kondisi suhu tetap dipengaruhi oleh banyak faktor, sehingga hujan tidak selalu berarti udara sangat dingin.</div>
+      <div class="click">KLIK UNTUK MEMBUKA +</div>
+    </article>
+    <article class="learn" onclick="toggleLearn(this)">
+      <div class="ico">🌬️</div><h3>Kelembapan udara</h3>
+      <p>Kelembapan menunjukkan kandungan uap air di udara.</p>
+      <div class="detail">Kelembapan relatif dinyatakan dalam persen (%). Kelembapan tinggi dapat membuat keringat lebih sulit menguap sehingga tubuh terasa lebih gerah.</div>
+      <div class="click">KLIK UNTUK MEMBUKA +</div>
+    </article>
+    <article class="learn" onclick="toggleLearn(this)">
+      <div class="ico">🌈</div><h3>Alat ukur suhu</h3>
+      <p>Termometer digunakan untuk mengukur suhu.</p>
+      <div class="detail">Termometer memiliki berbagai jenis, seperti termometer digital dan termometer cair. Hasil pengukuran membantu mengetahui suhu secara lebih tepat.</div>
+      <div class="click">KLIK UNTUK MEMBUKA +</div>
+    </article>
+  </div>
+</section>
+
+<section class="tips">
+  <div class="tipart">🌤️👧🏻🌿</div>
+  <div>
+    <h2>Cuaca Berubah,<br>Tetap Siap Beraktivitas!</h2>
+    <p>Dengan mengetahui kondisi cuaca, kita bisa mempersiapkan pakaian dan perlengkapan yang sesuai sebelum beraktivitas. Yuk, lebih peduli dengan cuaca di sekitar kita!</p>
+  </div>
+</section>
+
+<footer>
+  <h2>☀ Atmosfera Jatim</h2>
+  <p>Jelajahi cuaca, kenali suhu, dan temukan hal baru di Jawa Timur.</p>
+  <p class="small">Website edukasi cuaca • Data cuaca Open-Meteo • Peta OpenStreetMap</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* NAMA PENGUNJUNG */
+
+let visitorName = "Penjelajah";
+
+$("nextButton").onclick = () => {
+  $("splash").classList.add("hide");
+  setTimeout(() => {
+    $("nameGate").classList.add("show");
+    document.body.style.overflow = "hidden";
+    $("visitorNameInput").focus();
+  },400);
+};
+
+function startJourney() {
+  const name = $("visitorNameInput").value.trim();
+  if(!name) {
+    $("visitorNameInput").placeholder = "Isi nama kamu dulu, ya!";
+    $("visitorNameInput").focus();
+    return;
+  }
+  visitorName = name.replace(/[<>]/g,"").slice(0,22);
+  $("nameGate").classList.remove("show");
+  document.body.style.overflow = "";
+  $("avatarName").textContent = visitorName;
+  $("heroGreeting").textContent = `Hai, ${visitorName}! Siap menjelajah?`;
+  $("home").scrollIntoView({behavior:"smooth"});
+}
+$("startJourney").onclick = startJourney;
+$("visitorNameInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter") startJourney();
+});
+
+/* TEMA PAGI DAN MALAM */
+
+let currentTheme = "morning";
+
+function setTheme(theme) {
+  currentTheme = theme;
+  document.body.classList.toggle("theme-night",theme==="night");
+  $("morningBtn").classList.toggle("active",theme==="morning");
+  $("nightBtn").classList.toggle("active",theme==="night");
+  $("morningBtn").textContent = theme==="morning" ? "☀ Pagi ✓" : "☀ Pagi";
+  $("nightBtn").textContent = theme==="night" ? "☾ Malam ✓" : "☾ Malam";
+  if(musicOn) updateMusic();
+}
+$("morningBtn").onclick = ()=>setTheme("morning");
+$("nightBtn").onclick = ()=>setTheme("night");
+
+/* DAFTAR DAERAH */
+
+const places = [
+["Bangkalan",-7.0456,112.7351],
+["Banyuwangi",-8.2191,114.3691],
+["Batu",-7.8671,112.5239],
+["Blitar",-8.0955,112.1609],
+["Bojonegoro",-7.1502,111.8817],
+["Bondowoso",-7.9135,113.8215],
+["Gresik",-7.1568,112.6555],
+["Jember",-8.1724,113.7004],
+["Jombang",-7.5468,112.2265],
+["Kabupaten Kediri",-7.8169,112.0115],
+["Kota Kediri",-7.848,112.0178],
+["Lamongan",-7.1167,112.4167],
+["Lumajang",-8.1335,113.2248],
+["Kabupaten Madiun",-7.6298,111.5239],
+["Kota Madiun",-7.6298,111.5239],
+["Magetan",-7.6447,111.3591],
+["Kabupaten Malang",-8.05,112.65],
+["Kota Malang",-7.9666,112.6326],
+["Kabupaten Mojokerto",-7.4664,112.4338],
+["Kota Mojokerto",-7.4722,112.433],
+["Nganjuk",-7.6051,111.9035],
+["Ngawi",-7.4038,111.4461],
+["Pacitan",-8.2,111.1],
+["Pamekasan",-7.1568,113.4823],
+["Kabupaten Pasuruan",-7.6453,112.9075],
+["Kota Pasuruan",-7.6453,112.9075],
+["Ponorogo",-7.8681,111.462],
+["Kabupaten Probolinggo",-7.7543,113.2159],
+["Kota Probolinggo",-7.7764,113.2037],
+["Sampang",-7.1872,113.2394],
+["Sidoarjo",-7.4478,112.7183],
+["Situbondo",-7.7062,114.0098],
+["Sumenep",-7.0167,113.8667],
+["Trenggalek",-8.05,111.7167],
+["Tuban",-6.8976,112.0649],
+["Tulungagung",-8.0657,111.9025],
+["Surabaya",-7.2575,112.7521]
+];
+
+/* PETA */
+
+const map = L.map("map").setView([-7.75,112.6],7.3);
+
+L.tileLayer(
+  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5js0_1_78f8db3f7555c5c696f5fe74",
+  {
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attribution/">CARTO</a>',
+    subdomains: "abcd",
+    maxZoom: 20
+  }
+).addTo(map);
+
+setTimeout(()=>map.invalidateSize(),500);
+window.addEventListener("resize",()=>map.invalidateSize());
+
+places.forEach(p=>{
+  const marker = L.marker([p[1],p[2]]).addTo(map).bindPopup("📍 "+p[0]);
+  marker.on("click",()=>selectCity(p));
+  const option = document.createElement("option");
+  option.value = p[0];
+  $("cityList").appendChild(option);
+});
+
+$("search").addEventListener("change",e=>{
+  const p = places.find(x=>x[0].toLowerCase()===e.target.value.toLowerCase().trim());
+  if(p) {
+    map.setView([p[1],p[2]],9);
+    selectCity(p);
+  }
+});
+
+
+/* SIMULASI SUHU INTERAKTIF */
+
+let simulatedTemp = 26;
+
+function formatNumber(value, digits = 1) {
+  return value.toLocaleString("id-ID", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  });
+}
+
+function updateTemperatureSimulator() {
+  const c = simulatedTemp;
+  const f = (c * 9 / 5) + 32;
+  const k = c + 273.15;
+  const r = c * 4 / 5;
+
+  $("simTemp").textContent = c;
+  $("simSlider").value = c;
+
+  $("simCelsius").value = c;
+$("simFahrenheit").value = formatNumber(f);
+$("simKelvin").value = formatNumber(k, 2);
+$("simReamur").value = formatNumber(r);
+
+  let category = "";
+
+  if(c <= 5) {
+    category = "❄️ Sangat Dingin";
+  } else if(c <= 18) {
+    category = "🧣 Dingin";
+  } else if(c <= 29) {
+    category = "🌤️ Normal / Suhu Nyaman";
+  } else if(c <= 37) {
+    category = "☀️ Hangat";
+  } else {
+    category = "🔥 Sangat Panas";
+  }
+
+  $("simCategory").textContent = category;
+
+  updateBodyInfo();
+}
+
+$("simSlider").addEventListener("input", e => {
+  simulatedTemp = Number(e.target.value);
+  updateTemperatureSimulator();
+});
+
+$("simMinus").onclick = () => {
+  simulatedTemp = Math.max(-15, simulatedTemp - 1);
+  updateTemperatureSimulator();
+};
+
+$("simPlus").onclick = () => {
+  simulatedTemp = Math.min(55, simulatedTemp + 1);
+  updateTemperatureSimulator();
+};
+
+/* DATA CUACA */
+
+let selectedCity = null;
+let currentWeather = null;
+let requestNumber = 0;
+let myLocationMarker = null;
+let myLocationCircle = null;
+
+function weatherDescription(code) {
+  if(code===0) return ["Cerah","☀️"];
+  if(code===1) return ["Cerah berawan","🌤️"];
+  if(code===2) return ["Berawan sebagian","⛅"];
+  if(code===3) return ["Mendung","☁️"];
+  if([45,48].includes(code)) return ["Berkabut","🌫️"];
+  if([51,53,55,56,57].includes(code)) return ["Gerimis","🌦️"];
+  if([61,63,65,66,67,80,81,82].includes(code)) return ["Hujan","🌧️"];
+  if([71,73,75,77,85,86].includes(code)) return ["Salju","❄️"];
+  if([95,96,99].includes(code)) return ["Badai petir","⛈️"];
+  return ["Cuaca berubah","🌤️"];
+}
+
+async function selectCity(p) {
+  selectedCity = p;
+  const thisRequest = ++requestNumber;
+  $("cityName").textContent = p[0];
+  $("temp").textContent = "...";
+  $("desc").textContent = "Mengambil data cuaca...";
+  $("wicon").textContent = "⏳";
+  $("status").textContent = "Menghubungi layanan cuaca...";
+  currentWeather = null;
+  $("challenge").textContent = "Menunggu data cuaca...";
+  $("impactTitle").textContent = "⏳ Memuat informasi cuaca";
+  $("impactText").textContent = "Sedang mengambil kondisi cuaca terbaru.";
+  resetOutfit();
+
+  try {
+
+const url = `https://api.open-meteo.com/v1/forecast?latitude=${p[1]}&longitude=${p[2]}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FJakarta`;
+    const response = await fetch(url);
+    if(!response.ok) throw new Error("API error");
+    const data = await response.json();
+    if(thisRequest!==requestNumber) return;
+
+    const c = data.current;
+    const [desc,icon] = weatherDescription(c.weather_code);
+
+    currentWeather = {
+      temp:c.temperature_2m,
+      feels:c.apparent_temperature,
+      humidity:c.relative_humidity_2m,
+      wind:c.wind_speed_10m,
+      precipitation:c.precipitation,
+      code:c.weather_code,
+      description:desc
+    };
+
+    $("temp").textContent = c.temperature_2m.toFixed(1)+"°C";
+    $("desc").textContent = desc;
+    $("wicon").textContent = icon;
+    $("feels").textContent = c.apparent_temperature.toFixed(1)+"°C";
+    $("humidity").textContent = c.relative_humidity_2m+"%";
+    $("wind").textContent = c.wind_speed_10m+" km/j";
+    $("time").textContent = c.time.slice(11,16);
+    $("status").textContent = "● Data cuaca berhasil diperbarui";
+    $("status").style.color = "#29966a";
+
+    updateBodyInfo();
+    updateChallenge();
+    updateFood();
+  } catch(error) {
+    if(thisRequest!==requestNumber) return;
+    $("temp").textContent = "--°C";
+    $("desc").textContent = "Data cuaca belum tersedia";
+    $("wicon").textContent = "⚠️";
+    $("feels").textContent = "--";
+    $("humidity").textContent = "--";
+    $("wind").textContent = "--";
+    $("time").textContent = "--";
+    $("status").textContent = "Periksa koneksi internet, lalu coba lagi.";
+    $("impactText").textContent = "Informasi pengaruh cuaca belum bisa ditampilkan karena data belum tersedia.";
+  }
+}
+
+/* PENGARUH PADA TUBUH */
+
+/* PENGARUH SUHU PADA TUBUH */
+
+/* ANALISIS DAMPAK SUHU */
+
+function getTemperatureImpact(temp, humidity = null) {
+  let condition = "";
+  let response = "";
+  let risk = "";
+  let advice = "";
+
+  if(temp >= 40) {
+    condition = "🔥 Panas Ekstrem";
+    response = "Tubuh bekerja lebih keras untuk melepaskan panas melalui keringat dan pelebaran pembuluh darah di kulit.";
+    risk = "Paparan berkepanjangan dapat meningkatkan risiko dehidrasi, kelelahan akibat panas, dan gangguan kesehatan terkait panas.";
+    advice = "Cari tempat yang sejuk, minum air secara teratur, dan hindari aktivitas fisik berat di lingkungan panas.";
+
+  } else if(temp >= 35) {
+    condition = "☀️ Sangat Panas";
+    response = "Tubuh meningkatkan produksi keringat untuk membantu menurunkan suhu tubuh.";
+    risk = "Kehilangan cairan dapat menyebabkan dehidrasi. Aktivitas berat dalam kondisi ini juga meningkatkan risiko gangguan akibat panas.";
+    advice = "Perbanyak minum air, beristirahat di tempat teduh, dan kurangi aktivitas berat.";
+
+  } else if(temp >= 30) {
+    condition = "🌞 Panas";
+    response = "Tubuh mengeluarkan keringat untuk menjaga suhu tubuh tetap stabil.";
+    risk = "Jika banyak berkeringat tanpa mengganti cairan yang hilang, tubuh dapat mengalami dehidrasi dan kelelahan.";
+    advice = "Minum air secara teratur, gunakan pakaian nyaman, dan cari tempat dengan sirkulasi udara baik.";
+
+  } else if(temp >= 25) {
+    condition = "🌤️ Hangat";
+    response = "Tubuh dapat melepaskan panas melalui kulit dan keringat, terutama saat melakukan aktivitas.";
+    risk = "Umumnya masih dapat terasa nyaman, tetapi aktivitas berat dan kelembapan tinggi dapat membuat tubuh lebih cepat gerah.";
+    advice = "Gunakan pakaian yang nyaman dan cukupi kebutuhan cairan.";
+
+  } else if(temp >= 18) {
+    condition = "🍃 Sejuk";
+    response = "Tubuh berusaha mempertahankan suhu inti. Produksi keringat biasanya lebih sedikit dibandingkan saat cuaca panas.";
+    risk = "Pada sebagian orang, udara sejuk dapat menimbulkan rasa tidak nyaman, terutama jika tubuh terkena angin dalam waktu lama.";
+    advice = "Gunakan pakaian yang sesuai dengan aktivitas dan kondisi lingkungan.";
+
+  } else if(temp >= 10) {
+    condition = "🧣 Dingin";
+    response = "Tubuh dapat mengurangi pelepasan panas dan mulai menggigil untuk menghasilkan panas tambahan.";
+    risk = "Paparan dingin dalam waktu lama, terutama ketika pakaian basah atau terkena angin, dapat meningkatkan risiko penurunan suhu tubuh.";
+    advice = "Gunakan pakaian berlapis, jaga tubuh tetap kering, dan batasi paparan dingin berkepanjangan.";
+
+  } else if(temp >= 0) {
+    condition = "❄️ Sangat Dingin";
+    response = "Tubuh bekerja lebih keras untuk mempertahankan suhu inti. Menggigil dapat terjadi sebagai respons menghasilkan panas.";
+    risk = "Paparan berkepanjangan dapat meningkatkan risiko hipotermia, terutama jika tubuh basah atau terkena angin.";
+    advice = "Gunakan pakaian hangat berlapis, lindungi bagian tubuh dari udara dingin, dan segera cari tempat yang lebih hangat.";
+
+  } else {
+    condition = "🥶 Suhu di Bawah Titik Beku";
+    response = "Tubuh harus bekerja keras untuk mempertahankan suhu inti dalam lingkungan yang sangat dingin.";
+    risk = "Paparan tanpa perlindungan yang memadai dapat meningkatkan risiko hipotermia dan cedera akibat dingin.";
+    advice = "Hindari paparan langsung berkepanjangan, gunakan perlindungan hangat yang memadai, dan cari tempat yang lebih hangat.";
+  }
+
+  let extra = "";
+
+  if(humidity !== null && humidity >= 80 && temp >= 25) {
+    extra = "\n\nCatatan kelembapan: Kelembapan udara yang tinggi dapat memperlambat penguapan keringat sehingga tubuh terasa lebih gerah.";
+  }
+
+  return {
+    condition,
+    description:
+      `Suhu: ${temp.toFixed(1)}°C\n\n` +
+      `Respons tubuh:\n${response}\n\n` +
+      `Potensi risiko:\n${risk}\n\n` +
+      `Rekomendasi:\n${advice}` +
+      extra
+  };
+}
+
+
+/* MEMPERBARUI INFORMASI SUHU */
+
+function updateBodyInfo() {
+
+  // BAGIAN SUHU SIMULASI
+  const simulatedImpact = getTemperatureImpact(simulatedTemp);
+
+  $("simImpactTitle").textContent =
+    `${simulatedImpact.condition} · ${simulatedTemp}°C`;
+
+  $("simImpactText").textContent =
+    simulatedImpact.description;
+
+
+  // BAGIAN SUHU AKTUAL
+  if(!currentWeather || !selectedCity) {
+    $("actualImpactTitle").textContent =
+      "⏳ Menunggu data cuaca...";
+
+    $("actualImpactText").textContent =
+      "Pilih daerah pada peta untuk melihat pengaruh suhu aktual terhadap tubuh.";
+
+    return;
+  }
+
+  const w = currentWeather;
+  const actualImpact = getTemperatureImpact(w.temp, w.humidity);
+
+  $("actualImpactTitle").textContent =
+    `${actualImpact.condition} di ${selectedCity[0]}`;
+
+  $("actualImpactText").textContent =
+    actualImpact.description +
+    `\n\nTerasa seperti: ${w.feels.toFixed(1)}°C.` +
+    `\nKelembapan: ${w.humidity}%.` +
+    (w.precipitation >= 0.2
+      ? "\n\n🌧️ Terdapat curah hujan saat data diperbarui. Gunakan perlindungan hujan dan jaga pakaian tetap kering."
+      : "");
+}
+/* LOKASI LAPTOP */
+
+$("locationBtn").onclick = function() {
+  const button = this;
+  const status = $("locationStatus");
+
+  if(!navigator.geolocation) {
+    status.textContent = "Browser tidak mendukung fitur lokasi.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "⏳ Mencari lokasi...";
+  status.textContent = "Silakan izinkan akses lokasi dari browser.";
+
+  navigator.geolocation.getCurrentPosition(position=>{
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    const accuracy = position.coords.accuracy;
+
+    if(myLocationMarker) map.removeLayer(myLocationMarker);
+    if(myLocationCircle) map.removeLayer(myLocationCircle);
+
+    myLocationMarker = L.marker([lat,lon]).addTo(map)
+      .bindPopup("<b>📍 Lokasi laptop kamu</b>").openPopup();
+
+    myLocationCircle = L.circle([lat,lon],{
+      radius:accuracy,color:"#1689d4",fillColor:"#54b9f5",
+      fillOpacity:.15,weight:2
+    }).addTo(map);
+
+    map.setView([lat,lon],14);
+    status.textContent = "✓ Lokasi berhasil ditemukan!";
+    button.disabled = false;
+    button.textContent = "📍 Lokasi Saya";
+
+    let nearest = null;
+    let minDistance = Infinity;
+    places.forEach(p=>{
+      const distance = Math.hypot(p[1]-lat,p[2]-lon);
+      if(distance<minDistance) {
+        minDistance = distance;
+        nearest = p;
+      }
+    });
+    if(nearest) {
+      $("search").value = nearest[0];
+      selectCity(nearest);
+    }
+  },error=>{
+    button.disabled = false;
+    button.textContent = "📍 Lokasi Saya";
+    status.textContent = error.code===1
+      ? "Izin lokasi ditolak. Periksa pengaturan izin situs."
+      : "Lokasi tidak ditemukan. Coba lagi.";
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
+
+/* KATEGORI CUACA UNTUK GAME */
+
+function weatherCategory(w) {
+  if(!w) return "normal";
+  const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
+  if(rainCodes.includes(w.code) || w.precipitation>=0.2) return "rain";
+  if(w.temp<=18) return "cold";
+  if(w.temp>=30) return "hot";
+  if(w.temp<24) return "mild";
+  return "normal";
+}
+
+/* LEMARI PAKAIAN */
+
+const wardrobe = {
+  top: [
+    {emoji:"👕",name:"Kaos santai",tags:["hot","normal","mild"]},
+    {emoji:"👚",name:"Blus casual",tags:["hot","normal","mild"]},
+    {emoji:"👔",name:"Kemeja",tags:["normal","mild"]},
+    {emoji:"🧶",name:"Sweater rajut",tags:["cold","mild"]},
+    {emoji:"🥼",name:"Atasan hangat",tags:["cold"]},
+    {emoji:"🎽",name:"Kaos olahraga",tags:["hot","normal"]}
+  ],
+  bottom: [
+    {emoji:"👖",name:"Celana panjang",tags:["cold","rain","normal","mild"]},
+    {emoji:"🩳",name:"Celana pendek",tags:["hot"]},
+    {emoji:"👗",name:"Rok santai",tags:["hot","normal","mild"]},
+    {emoji:"🩱",name:"Celana ringan",tags:["hot","normal"]},
+    {emoji:"👘",name:"Rok panjang",tags:["cold","rain","mild","normal"]},
+    {emoji:"🩲",name:"Celana nyaman",tags:["hot","normal"]}
+  ],
+  outer: [
+    {emoji:"🧥",name:"Jaket hangat",tags:["cold","mild"]},
+    {emoji:"🌧️",name:"Jas hujan",tags:["rain"]},
+    {emoji:"🦺",name:"Rompi ringan",tags:["mild","normal"]},
+    {emoji:"🧣",name:"Cardigan",tags:["cold","mild"]},
+    {emoji:"🧢",name:"Outer tipis",tags:["hot","normal"]},
+    {emoji:"☂️",name:"Pelindung hujan",tags:["rain"]}
+  ],
+  shoes: [
+    {emoji:"👟",name:"Sneakers",tags:["normal","mild","hot"]},
+    {emoji:"🥾",name:"Boots",tags:["rain","cold"]},
+    {emoji:"🩴",name:"Sandal",tags:["hot"]},
+    {emoji:"👞",name:"Sepatu tertutup",tags:["cold","rain","normal","mild"]},
+    {emoji:"🥿",name:"Flat shoes",tags:["normal","mild","hot"]},
+    {emoji:"🥾",name:"Sepatu antiselip",tags:["rain"]}
+  ],
+  accessory: [
+    {emoji:"🧢",name:"Topi",tags:["hot","normal"]},
+    {emoji:"🕶️",name:"Kacamata",tags:["hot"]},
+    {emoji:"🧣",name:"Syal",tags:["cold"]},
+    {emoji:"🌂",name:"Payung",tags:["rain"]},
+    {emoji:"🎀",name:"Pita rambut",tags:["normal","mild","hot","cold","rain"]},
+    {emoji:"🎒",name:"Tas",tags:["normal","mild","hot","cold","rain"]}
+  ]
+};
+
+let activeWardrobeCategory = "top";
+let outfit = {
+  top:null,bottom:null,outer:null,shoes:null,accessory:null
+};
+let score = 0;
+let outfitEvaluated = false;
+
+function renderWardrobe() {
+  const grid = $("clothesGrid");
+  grid.innerHTML = "";
+
+  wardrobe[activeWardrobeCategory].forEach((item,index)=>{
+    const btn = document.createElement("button");
+    btn.className = "clothing";
+    if(outfit[activeWardrobeCategory]===index) btn.classList.add("selected");
+
+btn.innerHTML = `<span class="emoji">${item.emoji}</span><strong>${item.name}</strong>`;    btn.onclick = ()=>selectClothing(index);
+    grid.appendChild(btn);
+  });
+}
+
+function selectClothing(index) {
+  outfit[activeWardrobeCategory] = index;
+  outfitEvaluated = false;
+  updateCharacter();
+  renderWardrobe();
+  $("gameResult").classList.remove("show");
+}
+
+function updateCharacter() {
+  const get = category => {
+    const index = outfit[category];
+    return index===null ? "" : wardrobe[category][index].emoji;
+  };
+
+  $("charTop").textContent = get("top") || "👕";
+  $("charBottom").textContent = get("bottom") || "👖";
+  $("charOuter").textContent = get("outer");
+  $("charShoes").textContent = get("shoes") || "👟";
+  $("charAccessory").textContent = get("accessory");
+  $("avatarName").textContent = visitorName;
+  $("outfitLabel").textContent = "Outfit pilihan "+visitorName;
+}
+
+$("wardrobeTabs").addEventListener("click",e=>{
+  const button = e.target.closest("[data-category]");
+  if(!button) return;
+
+  activeWardrobeCategory = button.dataset.category;
+  document.querySelectorAll(".wardrobe-tab").forEach(tab=>{
+    tab.classList.toggle("active",tab===button);
+  });
+  renderWardrobe();
+});
+
+function updateChallenge() {
+  if(!currentWeather) return;
+  $("challenge").innerHTML = `
+    📍 <b>${selectedCity[0]}</b><br>
+    Cuaca: <b>${currentWeather.description}</b><br>
+    Suhu: <b>${currentWeather.temp.toFixed(1)}°C</b><br>
+    Kelembapan: <b>${currentWeather.humidity}%</b><br><br>
+    Ayo, ${visitorName}! Buat outfit yang nyaman untuk kondisi cuaca ini.
+  `;
+}
+
+/* PENILAIAN OUTFIT */
+
+$("evaluateBtn").onclick = function() {
+  if(!currentWeather) {
+    alert("Pilih daerah dan tunggu data cuaca dimuat dulu, ya!");
+    return;
+  }
+
+  const category = weatherCategory(currentWeather);
+  const required = {
+    hot:["top","bottom","shoes"],
+    cold:["top","bottom","outer","shoes"],
+    rain:["top","bottom","outer","shoes"],
+    mild:["top","bottom","shoes"],
+    normal:["top","bottom","shoes"]
+  }[category];
+
+  const missing = required.filter(key=>outfit[key]===null);
+  if(missing.length) {
+    $("gameResult").className = "result show";
+    $("gameResult").style.background = "#fff2d9";
+    $("gameResult").textContent = "👀 Lengkapi dulu bagian pakaian utama: "+missing.join(", ")+".";
+    return;
+  }
+
+  let points = 0;
+  let notes = [];
+
+  required.forEach(key=>{
+    const item = wardrobe[key][outfit[key]];
+    if(item.tags.includes(category)) {
+      points += 10;
+      notes.push("✓ "+item.name+" cocok");
+    } else {
+      notes.push("• "+item.name+" bisa diganti agar lebih sesuai");
+    }
+  });
+
+  if(outfit.outer!==null && !required.includes("outer")) {
+    const outer = wardrobe.outer[outfit.outer];
+    if(outer.tags.includes(category)) points += 5;
+    else notes.push("• Outer mungkin terlalu tebal atau kurang diperlukan");
+  }
+
+  if(outfit.accessory!==null) {
+    const accessory = wardrobe.accessory[outfit.accessory];
+    if(accessory.tags.includes(category)) points += 5;
+    else notes.push("• Aksesori bisa disesuaikan lagi");
+  }
+
+  score = points;
+  $("score").textContent = score;
+  outfitEvaluated = true;
+
+  const result = $("gameResult");
+  result.className = "result show";
+  result.style.background = points >= 30 ? "#e4f9ec" : "#fff2d9";
+  result.innerHTML = `
+    ${points>=30 ? "🎉 Outfit kamu keren dan cukup sesuai!" : "✨ Outfit sudah jadi! Yuk, perhatikan lagi pilihanmu."}
+    <br><b>Nilai: ${points} poin</b><br>
+    ${notes.join("<br>")}
+    <br><br>Ingat, penilaian ini merupakan panduan sederhana. Kenyamanan pakaian juga dipengaruhi aktivitas dan kondisi setiap orang.
+  `;
+};
+
+function resetOutfit() {
+  outfit = {top:null,bottom:null,outer:null,shoes:null,accessory:null};
+  outfitEvaluated = false;
+  updateCharacter();
+  renderWardrobe();
+  $("gameResult").classList.remove("show");
+  $("score").textContent = "0";
+}
+$("resetOutfit").onclick = resetOutfit;
+
+/* REKOMENDASI MAKANAN */
+
+const foods = {
+  rain:[
+    ["🍜","Bakso Kuah","Menu berkuah hangat untuk suasana hujan."],
+    ["🍌","Pisang Goreng","Camilan yang nikmat dinikmati hangat."],
+    ["🥣","Soto Ayam","Hidangan berkuah yang cocok untuk suasana sejuk."]
+  ],
+  cold:[
+    ["🍲","Bakso","Kuah hangat untuk menemani udara dingin."],
+    ["🥣","Soto","Pilihan makanan berkuah yang mengenyangkan."],
+    ["🍵","Wedang Jahe","Minuman hangat dengan aroma jahe."]
+  ],
+  hot:[
+    ["🍉","Buah Segar","Buah dengan kandungan air sebagai pilihan camilan."],
+    ["🥗","Rujak Buah","Buah segar dengan bumbu khas."],
+    ["🥤","Air Putih Dingin","Pilihan minuman untuk membantu memenuhi kebutuhan cairan."]
+  ],
+  mild:[
+    ["🥪","Roti Bakar","Camilan sederhana untuk waktu santai."],
+    ["🍜","Soto Ayam","Menu berkuah yang nikmat."],
+    ["🍌","Pisang Rebus","Camilan sederhana dan mengenyangkan."]
+  ],
+  normal:[
+    ["🥗","Pecel","Sayuran dengan bumbu kacang khas Jawa Timur."],
+    ["🍉","Buah Potong","Pilihan camilan segar."],
+    ["🍚","Nasi Rawon","Salah satu makanan khas Jawa Timur."]
+  ]
+};
+
+function updateFood() {
+  if(!currentWeather) return;
+  const list = foods[weatherCategory(currentWeather)];
+  $("foodList").innerHTML = list.map(item=>`
+    <div class="food-item" tabindex="0">
+      <div class="food-emoji">${item[0]}</div>
+      <strong>${item[1]}</strong>
+      <small>Tekan untuk detail</small>
+      <div class="food-detail">${item[2]}</div>
+    </div>
+  `).join("");
+
+  document.querySelectorAll(".food-item").forEach(card=>{
+    const toggle = ()=>{
+      card.classList.toggle("open");
+      card.querySelector("small").textContent =
+        card.classList.contains("open") ? "Tekan lagi untuk menutup" : "Tekan untuk detail";
+    };
+    card.onclick = toggle;
+    card.onkeydown = e=>{
+      if(e.key==="Enter" || e.key===" ") {
+        e.preventDefault();
+        toggle();
+      }
+    };
+  });
+}
+
+let foodOpen = false;
+$("foodToggle").onclick = ()=>{
+  foodOpen = !foodOpen;
+  $("foodList").classList.toggle("show",foodOpen);
+  $("foodToggle").textContent = foodOpen
+    ? "✕ Tutup Rekomendasi Makanan"
+    : "🍽️ Buka Rekomendasi Makanan";
+};
+
+/* LEARNING */
+
+function toggleLearn(card) {
+  card.classList.toggle("active");
+  card.querySelector(".click").textContent =
+    card.classList.contains("active")
+      ? "KLIK UNTUK MENUTUP −"
+      : "KLIK UNTUK MEMBUKA +";
+}
+
+/* MUSIK SEDERHANA */
+
+let audioContext = null;
+let masterGain = null;
+let musicOn = false;
+let musicTimer = null;
+let musicStep = 0;
+let ambientTimer = null;
+
+const melody = [
+  523.25,659.25,783.99,659.25,
+  587.33,698.46,880,698.46,
+  523.25,587.33,659.25,587.33,
+  493.88,587.33,659.25,783.99
+];
+
+function setupAudio() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if(!AudioCtx) return false;
+  if(!audioContext) audioContext = new AudioCtx();
+  if(!masterGain) {
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = .45;
+    masterGain.connect(audioContext.destination);
+  }
+  return true;
+}
+
+function playNote(freq) {
+  if(!audioContext || !masterGain) return;
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  osc.type = "triangle";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(.0001,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.06,audioContext.currentTime+.04);
+  gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.3);
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start();
+  osc.stop(audioContext.currentTime+.32);
+}
+
+function musicTick() {
+  if(!musicOn) return;
+  const note = melody[musicStep%melody.length];
+  playNote(note);
+  if(musicStep%4===0) playNote(note/2);
+  musicStep++;
+}
+
+function stopMusic() {
+  clearInterval(musicTimer);
+  clearInterval(ambientTimer);
+  musicTimer = null;
+  ambientTimer = null;
+}
+
+function startAmbient() {
+  clearInterval(ambientTimer);
+  if(!musicOn || !audioContext) return;
+
+  ambientTimer = setInterval(()=>{
+    if(!musicOn) return;
+    const frequency = currentTheme==="morning"
+      ? [1500,1800,2100,1650][Math.floor(Math.random()*4)]
+      : [2500,2800,3000][Math.floor(Math.random()*3)];
+
+    playNote(frequency);
+  },currentTheme==="morning"?1500:1100);
+}
+
+async function updateMusic() {
+  if(!musicOn) return;
+  await audioContext.resume();
+  startAmbient();
+}
+
+$("musicBtn").onclick = async ()=>{
+  if(!musicOn) {
+    if(!setupAudio()) {
+      alert("Browser tidak mendukung audio.");
+      return;
+    }
+    await audioContext.resume();
+    musicOn = true;
+    musicTick();
+    musicTimer = setInterval(musicTick,380);
+    startAmbient();
+    $("musicBtn").textContent = "♫ Musik: ON";
+  } else {
+    musicOn = false;
+    stopMusic();
+    $("musicBtn").textContent = "♫ Musik: OFF";
+  }
+};
+
+/* MULAI */
+
+setTheme("morning");
+renderWardrobe();
+updateCharacter();
+selectCity(places.find(p=>p[0]==="Kota Malang"));
+
+const tempInputs = {
+  celsius: document.getElementById("simCelsius"),
+  fahrenheit: document.getElementById("simFahrenheit"),
+  kelvin: document.getElementById("simKelvin"),
+  reamur: document.getElementById("simReamur")
+};
+
+function convertTemperature(source) {
+  const value = parseFloat(tempInputs[source].value);
+
+  if (tempInputs[source].value.trim() === "" || !Number.isFinite(value)) return;
+
+  let celsius;
+
+  switch (source) {
+    case "celsius":
+      celsius = value;
+      break;
+    case "fahrenheit":
+      celsius = (value - 32) * 5 / 9;
+      break;
+    case "kelvin":
+      celsius = value - 273.15;
+      break;
+    case "reamur":
+      celsius = value * 5 / 4;
+      break;
+  }
+
+  const results = {
+    celsius: celsius,
+    fahrenheit: (celsius * 9 / 5) + 32,
+    kelvin: celsius + 273.15,
+    reamur: celsius * 4 / 5
+  };
+
+  for (const unit in tempInputs) {
+    if (unit !== source) {
+      tempInputs[unit].value = Number(results[unit].toFixed(2));
+    }
+  }
+}
+
+Object.keys(tempInputs).forEach(unit => {
+  const simSlider = document.getElementById("simSlider");
+const simMinus = document.getElementById("simMinus");
+const simPlus = document.getElementById("simPlus");
+
+// Ketika slider digeser
+simSlider.addEventListener("input", () => {
+  tempInputs.celsius.value = simSlider.value;
+  convertTemperature("celsius");
+});
+
+// Ketika tombol minus ditekan
+simMinus.addEventListener("click", () => {
+  simSlider.value = Math.max(
+    Number(simSlider.min),
+    Number(simSlider.value) - 1
+  );
+
+  tempInputs.celsius.value = simSlider.value;
+  convertTemperature("celsius");
+});
+
+// Ketika tombol plus ditekan
+simPlus.addEventListener("click", () => {
+  simSlider.value = Math.min(
+    Number(simSlider.max),
+    Number(simSlider.value) + 1
+  );
+
+  tempInputs.celsius.value = simSlider.value;
+  convertTemperature("celsius");
+});
+
+// Ketika angka Celsius diketik
+tempInputs.celsius.addEventListener("input", () => {
+  const value = Number(tempInputs.celsius.value);
+
+  if (
+    tempInputs.celsius.value.trim() !== "" &&
+    Number.isFinite(value) &&
+    value >= Number(simSlider.min) &&
+    value <= Number(simSlider.max)
+  ) {
+    simSlider.value = value;
+  }
+});
+
+// Ketika Fahrenheit, Kelvin, atau Reamur diketik
+["fahrenheit", "kelvin", "reamur"].forEach(unit => {
+  tempInputs[unit].addEventListener("input", () => {
+    const value = parseFloat(tempInputs[unit].value);
+    if (tempInputs[unit].value.trim() === "" || !Number.isFinite(value)) return;
+
+    let celsius;
+
+    if (unit === "fahrenheit") celsius = (value - 32) * 5 / 9;
+    if (unit === "kelvin") celsius = value - 273.15;
+    if (unit === "reamur") celsius = value * 5 / 4;
+
+    if (celsius >= Number(simSlider.min) && celsius <= Number(simSlider.max)) {
+      simSlider.value = celsius;
+    }
+  });
+});
+  tempInputs[unit].addEventListener("input", () => {
+    convertTemperature(unit);
+  });
+});
+</script>
+</body>
+</html>
